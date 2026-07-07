@@ -1,0 +1,43 @@
+name: transport_tracker
+description: "Real-Time Public Transport Tracking System - Flutter + Firebase"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.6
+
+  # Firebase
+  firebase_core: ^2.27.0
+  firebase_auth: ^4.17.4
+  cloud_firestore: ^4.15.4
+  firebase_storage: ^11.6.6
+
+  # State management
+  provider: ^6.1.2
+
+  # Maps (OpenStreetMap - no API key / no billing required)
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.1
+
+  # Location
+  geolocator: ^11.0.0
+  permission_handler: ^11.3.0
+
+  # Utilities
+  intl: ^0.19.0
+  equatable: ^2.0.5
+  shared_preferences: ^2.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true

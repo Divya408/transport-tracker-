@@ -1,0 +1,70 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function currentRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && currentRole() == 'admin';
+    }
+
+    function isDriver() {
+      return isSignedIn() && currentRole() == 'driver';
+    }
+
+    // ------------------ users/{uid} ------------------
+    match /users/{uid} {
+      // A user can read their own profile; an admin can read anyone's
+      // (needed for the Admin Dashboard's driver/passenger lists).
+      allow read: if isOwner(uid) || isAdmin();
+
+      // A user creates their own profile document at registration time,
+      // and may only ever set themselves up as 'driver' or 'passenger' —
+      // never 'admin'. Admin accounts must be granted manually via the
+      // Firebase Console to prevent privilege escalation.
+      allow create: if isOwner(uid)
+                    && request.resource.data.role in ['driver', 'passenger'];
+
+      // Users may update their own non-role fields; only an admin may
+      // change a role after the fact.
+      allow update: if (isOwner(uid) && request.resource.data.role == resource.data.role)
+                    || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // ------------------ buses/{busId} ------------------
+    match /buses/{busId} {
+      // Any signed-in user (driver, passenger, or admin) can view live
+      // bus data — that's the whole point of the app.
+      allow read: if isSignedIn();
+
+      // Only an admin can create or delete a bus record.
+      allow create, delete: if isAdmin();
+
+      // A driver may update ONLY the bus currently assigned to them
+      // (or claim an unassigned bus when starting a trip), and only the
+      // live-tracking fields — never busName/busNumber/route. Admins can
+      // update anything.
+      allow update: if isAdmin() || (
+                      isDriver() &&
+                      (resource.data.driverId == request.auth.uid ||
+                       resource.data.driverId == '') &&
+                      request.resource.data.busName == resource.data.busName &&
+                      request.resource.data.busNumber == resource.data.busNumber &&
+                      request.resource.data.route == resource.data.route
+                    );
+    }
+  }
+}

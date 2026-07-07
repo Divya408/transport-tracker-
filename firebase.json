@@ -1,0 +1,28 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "transport-tracking-app-6e96f",
+          "appId": "1:909590704581:android:e7ede3ca3e148438559bac",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "transport-tracking-app-6e96f",
+          "configurations": {
+            "android": "1:909590704581:android:e7ede3ca3e148438559bac",
+            "web": "1:909590704581:web:2592ee9da57bac62559bac"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "asia-south1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
